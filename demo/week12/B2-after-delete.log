@@ -1,0 +1,19 @@
+[kvserver-58b5bd6565-45p84] WELCOME after1
+> GET item1
+[kvserver-58b5bd6565-45p84] VALUE value1
+> KEYS
+[kvserver-58b5bd6565-45p84] KEYS color course item1 item2 item3 item4 item5
+server-id: kvserver-58b5bd6565-45p84
+[kvserver-58b5bd6565-q7g4g] WELCOME after2
+> GET item1
+[kvserver-58b5bd6565-q7g4g] VALUE value1
+> KEYS
+[kvserver-58b5bd6565-q7g4g] KEYS color course item1 item2 item3 item4 item5
+server-id: kvserver-58b5bd6565-q7g4g
+[kvserver-58b5bd6565-45p84] WELCOME after3
+> GET item1
+[kvserver-58b5bd6565-45p84] VALUE value1
+> KEYS
+[kvserver-58b5bd6565-45p84] KEYS color course item1 item2 item3 item4 item5
+server-id: kvserver-58b5bd6565-45p84
+pod "kvclient" deleted from default namespace

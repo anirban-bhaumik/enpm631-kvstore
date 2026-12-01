@@ -1,0 +1,18 @@
+NAME                            READY   STATUS    RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+pod/kvserver-58b5bd6565-45p84   1/1     Running   0          19m   10.244.0.10   desktop-control-plane   <none>           <none>
+pod/kvserver-58b5bd6565-q7g4g   1/1     Running   0          15m   10.244.0.12   desktop-control-plane   <none>           <none>
+pod/kvserver-58b5bd6565-rvk2t   1/1     Running   0          44m   10.244.0.5    desktop-control-plane   <none>           <none>
+pod/redis-dd9fcc7b8-5cmzc       1/1     Running   0          44m   10.244.0.6    desktop-control-plane   <none>           <none>
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE     SELECTOR
+service/kubernetes   ClusterIP   10.96.0.1       <none>        443/TCP          3d23h   <none>
+service/kvserver     NodePort    10.96.26.89     <none>        5050:30050/TCP   44m     app=kvserver
+service/redis        ClusterIP   10.96.209.234   <none>        6379/TCP         44m     app=redis
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                SELECTOR
+deployment.apps/kvserver   3/3     3            3           44m   kvserver     bhaumik/kvstore:2.0   app=kvserver
+deployment.apps/redis      1/1     1            1           44m   redis        redis:7.4-alpine      app=redis
+
+NAME                                  DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                SELECTOR
+replicaset.apps/kvserver-58b5bd6565   3         3         3       44m   kvserver     bhaumik/kvstore:2.0   app=kvserver,pod-template-hash=58b5bd6565
+replicaset.apps/redis-dd9fcc7b8       1         1         1       44m   redis        redis:7.4-alpine      app=redis,pod-template-hash=dd9fcc7b8

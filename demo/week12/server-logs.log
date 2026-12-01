@@ -1,0 +1,121 @@
+[pod/kvserver-58b5bd6565-45p84/kvserver] server-id: kvserver-58b5bd6565-45p84
+[pod/kvserver-58b5bd6565-45p84/kvserver] KV server listening on 0.0.0.0:5050, store: redis at redis:6379
+[pod/kvserver-58b5bd6565-45p84/kvserver] [+] connection from 10.244.0.11:50122
+[pod/kvserver-58b5bd6565-45p84/kvserver] [after2] HELLO after2 -> WELCOME after2
+[pod/kvserver-58b5bd6565-45p84/kvserver] [after2] GET item1 -> VALUE value1
+[pod/kvserver-58b5bd6565-45p84/kvserver] [after2] KEYS -> KEYS color course item1 item2 item3 item4 item5
+[pod/kvserver-58b5bd6565-45p84/kvserver] [after2] QUIT -> BYE
+[pod/kvserver-58b5bd6565-45p84/kvserver] [-] after2 disconnected
+[pod/kvserver-58b5bd6565-45p84/kvserver] [+] connection from 10.244.0.13:60520
+[pod/kvserver-58b5bd6565-45p84/kvserver] [after1] HELLO after1 -> WELCOME after1
+[pod/kvserver-58b5bd6565-45p84/kvserver] [after1] GET item1 -> VALUE value1
+[pod/kvserver-58b5bd6565-45p84/kvserver] [after1] KEYS -> KEYS color course item1 item2 item3 item4 item5
+[pod/kvserver-58b5bd6565-45p84/kvserver] [after1] QUIT -> BYE
+[pod/kvserver-58b5bd6565-45p84/kvserver] [-] after1 disconnected
+[pod/kvserver-58b5bd6565-45p84/kvserver] [+] connection from 10.244.0.13:60544
+[pod/kvserver-58b5bd6565-45p84/kvserver] [after3] HELLO after3 -> WELCOME after3
+[pod/kvserver-58b5bd6565-45p84/kvserver] [after3] GET item1 -> VALUE value1
+[pod/kvserver-58b5bd6565-45p84/kvserver] [after3] KEYS -> KEYS color course item1 item2 item3 item4 item5
+[pod/kvserver-58b5bd6565-45p84/kvserver] [after3] QUIT -> BYE
+[pod/kvserver-58b5bd6565-45p84/kvserver] [-] after3 disconnected
+[pod/kvserver-58b5bd6565-q7g4g/kvserver] server-id: kvserver-58b5bd6565-q7g4g
+[pod/kvserver-58b5bd6565-q7g4g/kvserver] KV server listening on 0.0.0.0:5050, store: redis at redis:6379
+[pod/kvserver-58b5bd6565-q7g4g/kvserver] [+] connection from 10.244.0.13:60536
+[pod/kvserver-58b5bd6565-q7g4g/kvserver] [after2] HELLO after2 -> WELCOME after2
+[pod/kvserver-58b5bd6565-q7g4g/kvserver] [after2] GET item1 -> VALUE value1
+[pod/kvserver-58b5bd6565-q7g4g/kvserver] [after2] KEYS -> KEYS color course item1 item2 item3 item4 item5
+[pod/kvserver-58b5bd6565-q7g4g/kvserver] [after2] QUIT -> BYE
+[pod/kvserver-58b5bd6565-q7g4g/kvserver] [-] after2 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] server-id: kvserver-58b5bd6565-rvk2t
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] KV server listening on 0.0.0.0:5050, store: redis at redis:6379
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 127.0.0.1:44484
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] HELLO alice -> WELCOME alice
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] SET color blue -> OK
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] SET course ENPM631 -> OK
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] GET color -> VALUE blue
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] alice disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 127.0.0.1:47586
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] HELLO alice -> WELCOME alice
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] SET color blue -> OK
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] SET course ENPM631 -> OK
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] GET color -> VALUE blue
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] alice disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 127.0.0.1:54072
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] HELLO alice -> WELCOME alice
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] SET color blue -> OK
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] SET course ENPM631 -> OK
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] GET color -> VALUE blue
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [alice] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] alice disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 127.0.0.1:36952
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user1] HELLO user1 -> WELCOME user1
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 127.0.0.1:36956
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user5] HELLO user5 -> WELCOME user5
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user5] GET course -> VALUE ENPM631
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 127.0.0.1:36976
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user2] HELLO user2 -> WELCOME user2
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 127.0.0.1:36962
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user3] HELLO user3 -> WELCOME user3
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user5] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] user5 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user2] GET course -> VALUE ENPM631
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 127.0.0.1:36980
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user4] HELLO user4 -> WELCOME user4
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user2] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] user2 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user4] GET course -> VALUE ENPM631
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user4] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] user4 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user1] GET course -> VALUE ENPM631
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user3] GET course -> VALUE ENPM631
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user3] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [user1] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] user3 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] user1 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 10.244.0.9:58960
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [writer2] HELLO writer2 -> WELCOME writer2
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [writer2] SET item2 value2 -> OK
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [writer2] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] writer2 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 10.244.0.9:58986
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [writer4] HELLO writer4 -> WELCOME writer4
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [writer4] SET item4 value4 -> OK
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [writer4] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] writer4 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 10.244.0.9:58998
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [writer5] HELLO writer5 -> WELCOME writer5
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [writer5] SET item5 value5 -> OK
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [writer5] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] writer5 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 10.244.0.9:59014
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [reader1] HELLO reader1 -> WELCOME reader1
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [reader1] GET item1 -> VALUE value1
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [reader1] GET color -> VALUE blue
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [reader1] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] reader1 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 10.244.0.9:59026
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [reader2] HELLO reader2 -> WELCOME reader2
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [reader2] GET item2 -> VALUE value2
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [reader2] GET color -> VALUE blue
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [reader2] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] reader2 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 10.244.0.9:59046
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [reader4] HELLO reader4 -> WELCOME reader4
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [reader4] GET item4 -> VALUE value4
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [reader4] GET color -> VALUE blue
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [reader4] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] reader4 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 10.244.0.11:50110
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [after1] HELLO after1 -> WELCOME after1
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [after1] GET item1 -> VALUE value1
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [after1] KEYS -> KEYS color course item1 item2 item3 item4 item5
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [after1] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] after1 disconnected
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [+] connection from 10.244.0.11:50124
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [after3] HELLO after3 -> WELCOME after3
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [after3] GET item1 -> VALUE value1
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [after3] KEYS -> KEYS color course item1 item2 item3 item4 item5
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [after3] QUIT -> BYE
+[pod/kvserver-58b5bd6565-rvk2t/kvserver] [-] after3 disconnected

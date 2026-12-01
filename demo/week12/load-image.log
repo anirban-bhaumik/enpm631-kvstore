@@ -1,0 +1,8 @@
+Loading bhaumik/kvstore:2.0 into node desktop-control-plane ...
+docker.io/bhaumik/kvstore:2.0           	saved	
+application/vnd.oci.image.manifest.v1+json sha256:5469df6419be38ec590b5160970fd02c05cef6b3bf4ad1896eb41d0497b42340
+Importing	elapsed: 23.2s	total:   0.0 B	(0.0 B/s)	
+Images on the node:
+IMAGE                                           TAG                  IMAGE ID            SIZE
+docker.io/bhaumik/kvstore                       1.0                  9393f70cd8892       43.3MB
+docker.io/bhaumik/kvstore                       2.0                  aaac0cbd7f461       47.4MB

@@ -1,0 +1,8 @@
+[kvserver-58b5bd6565-rvk2t] WELCOME alice
+> SET color blue
+[kvserver-58b5bd6565-rvk2t] OK
+> SET course ENPM631
+[kvserver-58b5bd6565-rvk2t] OK
+> GET color
+[kvserver-58b5bd6565-rvk2t] VALUE blue
+server-id: kvserver-58b5bd6565-rvk2t

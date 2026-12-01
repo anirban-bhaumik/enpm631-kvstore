@@ -1,11 +1,21 @@
+# Local Docker run (Week 11 demo, updated for the Week 12 image that stores data in Redis).
 services:
+  redis:
+    image: redis:7.4-alpine
+    networks:
+      - kvnet
+
   kvserver:
     build: .
-    image: bhaumik/kvstore:1.0
+    image: bhaumik/kvstore:2.0
+    environment:
+      REDIS_HOST: redis
     ports:
       - "5050:5050"
     networks:
       - kvnet
+    depends_on:
+      - redis
     healthcheck:
       test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 5050), 2)"]
       interval: 2s
@@ -13,7 +23,7 @@ services:
       retries: 10
 
   alice:
-    image: bhaumik/kvstore:1.0
+    image: bhaumik/kvstore:2.0
     command: ["python", "client.py", "kvserver", "5050", "alice", "SET color blue", "SET course ENPM631", "KEYS"]
     networks:
       - kvnet
@@ -22,7 +32,7 @@ services:
         condition: service_healthy
 
   bob:
-    image: bhaumik/kvstore:1.0
+    image: bhaumik/kvstore:2.0
     command: ["python", "client.py", "kvserver", "5050", "bob", "GET color", "DEL color", "GET color", "GET course"]
     networks:
       - kvnet

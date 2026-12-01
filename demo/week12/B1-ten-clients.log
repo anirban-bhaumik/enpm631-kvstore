@@ -1,0 +1,51 @@
+[kvserver-58b5bd6565-ll4vc] WELCOME writer1
+> SET item1 value1
+[kvserver-58b5bd6565-ll4vc] OK
+server-id: kvserver-58b5bd6565-ll4vc
+[kvserver-58b5bd6565-rvk2t] WELCOME writer2
+> SET item2 value2
+[kvserver-58b5bd6565-rvk2t] OK
+server-id: kvserver-58b5bd6565-rvk2t
+[kvserver-58b5bd6565-ll4vc] WELCOME writer3
+> SET item3 value3
+[kvserver-58b5bd6565-ll4vc] OK
+server-id: kvserver-58b5bd6565-ll4vc
+[kvserver-58b5bd6565-rvk2t] WELCOME writer4
+> SET item4 value4
+[kvserver-58b5bd6565-rvk2t] OK
+server-id: kvserver-58b5bd6565-rvk2t
+[kvserver-58b5bd6565-rvk2t] WELCOME writer5
+> SET item5 value5
+[kvserver-58b5bd6565-rvk2t] OK
+server-id: kvserver-58b5bd6565-rvk2t
+[kvserver-58b5bd6565-rvk2t] WELCOME reader1
+> GET item1
+[kvserver-58b5bd6565-rvk2t] VALUE value1
+> GET color
+[kvserver-58b5bd6565-rvk2t] VALUE blue
+server-id: kvserver-58b5bd6565-rvk2t
+[kvserver-58b5bd6565-rvk2t] WELCOME reader2
+> GET item2
+[kvserver-58b5bd6565-rvk2t] VALUE value2
+> GET color
+[kvserver-58b5bd6565-rvk2t] VALUE blue
+server-id: kvserver-58b5bd6565-rvk2t
+[kvserver-58b5bd6565-6mm26] WELCOME reader3
+> GET item3
+[kvserver-58b5bd6565-6mm26] VALUE value3
+> GET color
+[kvserver-58b5bd6565-6mm26] VALUE blue
+server-id: kvserver-58b5bd6565-6mm26
+[kvserver-58b5bd6565-rvk2t] WELCOME reader4
+> GET item4
+[kvserver-58b5bd6565-rvk2t] VALUE value4
+> GET color
+[kvserver-58b5bd6565-rvk2t] VALUE blue
+server-id: kvserver-58b5bd6565-rvk2t
+[kvserver-58b5bd6565-6mm26] WELCOME reader5
+> GET item5
+[kvserver-58b5bd6565-6mm26] VALUE value5
+> GET color
+[kvserver-58b5bd6565-6mm26] VALUE blue
+server-id: kvserver-58b5bd6565-6mm26
+pod "kvclient" deleted from default namespace

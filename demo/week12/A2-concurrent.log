@@ -1,0 +1,20 @@
+[kvserver-58b5bd6565-rvk2t] WELCOME user5
+> GET course
+[kvserver-58b5bd6565-rvk2t] VALUE ENPM631
+server-id: kvserver-58b5bd6565-rvk2t
+[kvserver-58b5bd6565-rvk2t] WELCOME user2
+> GET course
+[kvserver-58b5bd6565-rvk2t] VALUE ENPM631
+server-id: kvserver-58b5bd6565-rvk2t
+[kvserver-58b5bd6565-rvk2t] WELCOME user4
+> GET course
+[kvserver-58b5bd6565-rvk2t] VALUE ENPM631
+server-id: kvserver-58b5bd6565-rvk2t
+[kvserver-58b5bd6565-rvk2t] WELCOME user3
+> GET course
+[kvserver-58b5bd6565-rvk2t] VALUE ENPM631
+server-id: kvserver-58b5bd6565-rvk2t
+[kvserver-58b5bd6565-rvk2t] WELCOME user1
+> GET course
+[kvserver-58b5bd6565-rvk2t] VALUE ENPM631
+server-id: kvserver-58b5bd6565-rvk2t
