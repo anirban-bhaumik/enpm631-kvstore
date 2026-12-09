@@ -1,0 +1,21 @@
+NAME                                  READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+pod/kvstore-redis-6bdd6b98ff-hbqhv    1/1     Running   0          14m   10.244.0.6   desktop-control-plane   <none>           <none>
+pod/kvstore-server-5584978c86-xbmll   1/1     Running   0          14m   10.244.0.7   desktop-control-plane   <none>           <none>
+
+NAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/kubernetes       ClusterIP   10.96.0.1      <none>        443/TCP    11d   <none>
+service/kvstore-redis    ClusterIP   10.96.26.88    <none>        6379/TCP   14m   app.kubernetes.io/component=redis,app.kubernetes.io/instance=kvstore
+service/kvstore-server   ClusterIP   10.96.46.191   <none>        5050/TCP   14m   app.kubernetes.io/component=server,app.kubernetes.io/instance=kvstore
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                SELECTOR
+deployment.apps/kvstore-client   0/0     0            0           14m   client       bhaumik/kvstore:3.0   app.kubernetes.io/component=client,app.kubernetes.io/instance=kvstore
+deployment.apps/kvstore-redis    1/1     1            1           14m   redis        redis:7.4-alpine      app.kubernetes.io/component=redis,app.kubernetes.io/instance=kvstore
+deployment.apps/kvstore-server   1/1     1            1           14m   server       bhaumik/kvstore:3.0   app.kubernetes.io/component=server,app.kubernetes.io/instance=kvstore
+
+NAME                                        DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                SELECTOR
+replicaset.apps/kvstore-client-6cd4b7587c   0         0         0       14m   client       bhaumik/kvstore:3.0   app.kubernetes.io/component=client,app.kubernetes.io/instance=kvstore,pod-template-hash=6cd4b7587c
+replicaset.apps/kvstore-redis-6bdd6b98ff    1         1         1       14m   redis        redis:7.4-alpine      app.kubernetes.io/component=redis,app.kubernetes.io/instance=kvstore,pod-template-hash=6bdd6b98ff
+replicaset.apps/kvstore-server-5584978c86   1         1         1       14m   server       bhaumik/kvstore:3.0   app.kubernetes.io/component=server,app.kubernetes.io/instance=kvstore,pod-template-hash=5584978c86
+
+NAME                                                 REFERENCE                   TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/kvstore-server   Deployment/kvstore-server   cpu: 1%/50%   1         5         1          14m

@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kvstore.server" . }}
+  labels:
+    {{- include "kvstore.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.server.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: server
+  template:
+    metadata:
+      labels:
+        {{- include "kvstore.labels" . | nindent 8 }}
+        app.kubernetes.io/component: server
+    spec:
+      containers:
+        - name: server
+          image: {{ include "kvstore.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "server.py"]
+          ports:
+            - containerPort: {{ .Values.server.port }}
+          env:
+            - name: KV_PORT
+              value: {{ .Values.server.port | quote }}
+            - name: REDIS_HOST
+              value: {{ include "kvstore.redis" . }}
+            - name: REDIS_PORT
+              value: {{ .Values.redis.port | quote }}
+            - name: QUIET_LOG
+              value: {{ ternary "1" "0" .Values.server.quietLog | quote }}
+          resources:
+            {{- toYaml .Values.server.resources | nindent 12 }}
+          readinessProbe:
+            tcpSocket:
+              port: {{ .Values.server.port }}
+            initialDelaySeconds: 2
+            periodSeconds: 5

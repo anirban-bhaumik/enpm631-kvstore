@@ -3,10 +3,10 @@
 # The node runs its own containerd, so images from `docker build` are not visible
 # to the cluster until imported. Needed because deployment.yaml uses imagePullPolicy: Never.
 #
-# Usage: ./load-image.sh [image] [node]
+# Usage: ./load-image.sh [image] [node]   (default image bhaumik/kvstore:3.0)
 set -euo pipefail
 
-IMAGE="${1:-bhaumik/kvstore:2.0}"
+IMAGE="${1:-bhaumik/kvstore:3.0}"
 NODE="${2:-desktop-control-plane}"
 
 if ! docker exec "${NODE}" true 2>/dev/null; then

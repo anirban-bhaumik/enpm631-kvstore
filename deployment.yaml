@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: kvserver
-          image: bhaumik/kvstore:2.0
+          image: bhaumik/kvstore:3.0
           imagePullPolicy: Never          # image is built locally and loaded into the cluster
           ports:
             - containerPort: 5050

@@ -4,6 +4,13 @@ Tool: Claude (Anthropic), in a claude.ai Project for ENPM631. See the AI usage s
 
 My main prompts, in order, lightly edited for length. Screenshots I pasted for review are noted in brackets.
 
+## Final Project – Helm chart, CPU loop and HPA
+
+1. The professor uploaded the final step of the project homework series. *(attached: Final Project PDF)*
+2. The professor covered Horizontal and Vertical Pod Autoscaling (HPA and VPA) and used HPA with fake work for the CPU loop. The presentation is in class tomorrow.
+3. For tomorrow's presentation I will run the fake work in class and demonstrate it.
+4. *(screenshots for review: Helm and metrics-server install, image build and load, helm lint/package/install, HPA scaling up and down, client logs)*
+
 ## Week 12 – Stateless server on Kubernetes
 
 1. The next steps for the project homework is here. *(attached: Week 12 Homework PDF)*

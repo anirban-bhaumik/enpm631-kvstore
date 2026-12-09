@@ -1,0 +1,13 @@
+Release {{ .Release.Name }} installed.
+
+Server Service (inside the cluster): {{ include "kvstore.server" . }}:{{ .Values.service.port }}
+HPA: {{ if .Values.autoscaling.enabled }}{{ .Values.autoscaling.minReplicas }}-{{ .Values.autoscaling.maxReplicas }} replicas at {{ .Values.autoscaling.targetCPUUtilizationPercentage }}% CPU{{ else }}disabled{{ end }}
+
+Watch it:
+  kubectl get hpa {{ include "kvstore.server" . }} --watch
+  kubectl get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+  kubectl logs -f deploy/{{ include "kvstore.client" . }}
+
+More load / no load:
+  kubectl scale deploy/{{ include "kvstore.client" . }} --replicas=3
+  kubectl scale deploy/{{ include "kvstore.client" . }} --replicas=0

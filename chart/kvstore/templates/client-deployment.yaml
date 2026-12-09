@@ -1,0 +1,39 @@
+{{- if .Values.client.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kvstore.client" . }}
+  labels:
+    {{- include "kvstore.labels" . | nindent 4 }}
+    app.kubernetes.io/component: client
+spec:
+  replicas: {{ .Values.client.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: client
+  template:
+    metadata:
+      labels:
+        {{- include "kvstore.labels" . | nindent 8 }}
+        app.kubernetes.io/component: client
+    spec:
+      containers:
+        - name: client
+          image: {{ include "kvstore.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "loadgen.py"]
+          env:
+            - name: SERVER_HOST
+              value: {{ include "kvstore.server" . }}
+            - name: SERVER_PORT
+              value: {{ .Values.service.port | quote }}
+            - name: BURN_MS
+              value: {{ .Values.client.burnMs | quote }}
+            - name: PAUSE_MS
+              value: {{ .Values.client.pauseMs | quote }}
+            - name: LOG_EVERY
+              value: {{ .Values.client.logEvery | quote }}
+          resources:
+            {{- toYaml .Values.client.resources | nindent 12 }}
+{{- end }}

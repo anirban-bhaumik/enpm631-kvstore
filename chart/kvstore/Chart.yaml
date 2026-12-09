@@ -1,0 +1,6 @@
+apiVersion: v2
+name: kvstore
+description: Stateless TCP key-value store (server + load client + Redis + HPA) for ENPM631
+type: application
+version: 0.1.0
+appVersion: "3.0"

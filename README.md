@@ -1,190 +1,195 @@
-# ENPM631 – TCP Key-Value Store (Week 12: stateless on Kubernetes)
+# ENPM631 Final Project – A Stateless Key-Value Store That Scales Itself
 
-**Theme 2: Key-value store (`GET` / `SET` / `DEL`)**, written in Python (confirmed with the professor).
+**Theme: key-value store (`GET` / `SET` / `DEL`)**, written in Python (confirmed with the professor), deployed on Kubernetes with **one Helm chart**.
 
-Week 12 goal: the server is a **stateless** Kubernetes Service. Any server Pod can handle any client, and the demo below shows it with commands, not just a claim.
+- A TCP server keeps **no state in its own Pod**: all data lives in **Redis**, so any server replica can serve any client.
+- A **load-client Deployment** asks the server to run a **CPU loop** ("fake work", the `BURN` command).
+- A **Horizontal Pod Autoscaler (HPA)** scales the server from **1 to 5 replicas** when CPU rises above 50% of its request, and back down when the load stops.
+- Image: **`bhaumik/kvstore:3.0`** (pinned tag). Helm package: **`kvstore-0.1.0.tgz`**.
 
-- Image: **`bhaumik/kvstore:2.0`** (pinned tag, no `:latest`).
-- Kubernetes: Docker Desktop Kubernetes, context **`docker-desktop`**.
-- `kvserver` Deployment + **NodePort** Service on port 5050 (nodePort 30050).
-- Week 11 version (in-memory, Docker Compose only) is preserved under the git tag `week11`.
+Earlier steps are kept as git tags: `week11` (TCP server + Docker Compose) and `week12` (stateless on Kubernetes with Redis).
 
-## How state is kept out of the server process
+## Contents of the submission
 
-**Redis.** The server keeps no data between requests. Every `SET` / `GET` / `DEL` / `KEYS` goes over TCP to a Redis instance that all replicas share (Deployment `redis`, ClusterIP Service `redis`, keys stored as `kv:<key>`). A server Pod holds only its listening socket and the TCP connections of the clients it is currently serving.
-
-So a `SET` handled by one Pod is visible to a `GET` handled by any other Pod, and a Pod that is deleted or newly started loses or misses nothing. `sessionAffinity` is **not** used.
-
-Redis itself runs as a single Pod without a persistent volume, so the stored keys survive server Pods coming and going, but not a restart of the Redis Pod (not required for this assignment).
-
-## Files
-
-| File | Purpose |
+| Path | What it is |
 |---|---|
-| `server.py` | TCP server: one new thread per accepted connection; server-id printed at startup and prefixed to every reply; data in Redis |
-| `client.py` | Headless client: `host port username "CMD" ...`, prints each reply and the server-id, then exits (interactive if no commands) |
-| `requirements.txt` | `redis==5.2.1` (Python Redis client) |
-| `Dockerfile` | Server image from `python:3.12-slim`; also contains `client.py` |
+| `server.py` | TCP server: one thread per connection, server-id on every reply, data in Redis, `BURN` CPU loop, fast exit on SIGTERM |
+| `client.py` | Headless client: `python3 client.py <host> <port> <name> "CMD" ...` (interactive if no commands) |
+| `loadgen.py` | Load client run by the client Deployment: reconnects every round and sends `INCR`, `SET`, `BURN` |
+| `requirements.txt` | `redis==5.2.1` |
+| `Dockerfile` | One image (`python:3.12-slim`) with the server, client and load client |
 | `load-image.sh` | Loads the locally built image into the Docker Desktop Kubernetes node |
-| `deployment.yaml` | `kvserver` Deployment (replicas 1, cpu request 100m, `imagePullPolicy: Never`) and `redis` Deployment |
-| `service.yaml` | `kvserver` **NodePort** Service (5050 → nodePort 30050) and `redis` ClusterIP Service |
-| `compose.yaml` | Optional local run with plain Docker (server + Redis + two headless clients) |
-| `demo/week12/` | Logs and screenshots of the demo below |
-| `PROMPTS.md` | AI prompts used |
+| `chart/kvstore/` | The Helm chart source (Chart.yaml, values.yaml, templates/) |
+| `kvstore-0.1.0.tgz` | The packaged Helm chart (`helm package chart/kvstore`) |
+| `k8s/kvstore-rendered.yaml` | All objects the chart creates, as plain YAML (`helm template`), for reference |
+| `deployment.yaml`, `service.yaml` | Week 12 plain manifests (server + Redis, NodePort), updated to image 3.0 |
+| `compose.yaml` | Optional plain-Docker run |
+| `demo/final/` | Screenshots and logs of the final test run (`demo/week12/` and the files directly in `demo/` are from the earlier steps) |
+| `PROMPTS.md` | The AI prompts used |
 
 ## Protocol
 
-Plain text over TCP, one command per line, one reply per line. **Every reply starts with the server-id** of the replica that handled it, e.g. `[kvserver-58b5bd6565-rvk2t] VALUE blue`.
+Plain text over TCP, one command per line, one reply per line. **Every reply starts with the server-id** (the Pod name) of the replica that handled it, e.g. `[kvstore-server-5584978c86-xbmll] VALUE blue`.
 
 | Command | Reply (after `[server-id] `) |
 |---|---|
-| `HELLO <name>` | `WELCOME <name>` (sent automatically by the client) |
+| `HELLO <name>` | `WELCOME <name>` (sent automatically by the clients) |
 | `SET <key> <value>` | `OK` |
 | `GET <key>` | `VALUE <value>` or `NOT_FOUND` |
 | `DEL <key>` | `DELETED` or `NOT_FOUND` |
+| `INCR <key>` | `VALUE <n>`: atomic counter in Redis, shared by all replicas |
 | `KEYS` | `KEYS <key1> <key2> ...` |
+| `BURN <ms>` | `BURNED <ms>`: runs the CPU loop for that many milliseconds (max 5000) |
 | `QUIT` | `BYE`, then the server closes the connection |
 
-Anything else returns `ERR usage: ...`; if Redis is unreachable the server replies `ERR store unavailable` instead of crashing.
+If Redis is unreachable the server replies `ERR store unavailable` instead of crashing.
 
-**Server-id:** a command-line argument if given, otherwise `$HOSTNAME` (the Pod name in Kubernetes), otherwise a random string. Printed at startup as `server-id: <id>`.
+## How the application is stateless
 
-## Client usage
+- **In the server Pod:** only the listening socket and one thread per open TCP connection. Nothing a client needs on its next connection.
+- **In Redis** (Deployment + ClusterIP Service `kvstore-redis`): every key, stored as `kv:<key>`, including the shared counter `hits`. `INCR` is atomic, so replicas never overwrite each other.
+- So a key written through one Pod is read through any other, and a Pod the HPA adds a second ago serves all existing data. No `sessionAffinity`, no per-Pod volume.
+- Proof in the demo: every load client increments the same counter `hits`. Its values interleave in one rising sequence across clients and server Pods (see `demo/final/10-client-logs-3-clients.png`).
 
-```bash
-python3 client.py <host> <port> <username> "SET color blue" "GET color"
-```
-One TCP connection per run: sends the commands, prints each reply, prints `server-id: <id>`, sends `QUIT`, exits. No keyboard input. (Run it with no commands for an interactive session.)
+## How the scaling works (the CPU loop)
+
+- **Fake work:** `BURN <ms>` makes the server hash in a tight loop (SHA-256) for that many milliseconds, so CPU use is predictable.
+- **Load client** (`loadgen.py`, one Pod per `client.replicaCount`): in a loop it opens a **new TCP connection** to the Service `kvstore-server`, sends `HELLO`, `INCR hits`, `SET last:<client> <n>`, `BURN 100`, `QUIT`, then waits 400 ms. Reconnecting each round lets the Service spread the load over every server replica, including new ones. It logs one line every 5 rounds: `#25 served by <server-id>  hits=N  BURNED 100`.
+- **HPA** (`autoscaling/v2`): target 50% average CPU of the server's request (`cpu: 100m`, limit `250m`), 1 to 5 replicas, scale-down stabilization 60 s (Kubernetes default is 300 s).
+- **HPA rather than VPA:** scaling out with more Pods works because the server is stateless. VPA resizes a single Pod (often by restarting it), is not installed on Docker Desktop, and conflicts with an HPA on the same CPU metric.
+
+All of these are values in `chart/kvstore/values.yaml` (`server.resources`, `autoscaling.*`, `client.replicaCount`, `client.burnMs`, `client.pauseMs`).
 
 ## Environment used
 
-Ubuntu (Dell laptop, 4 cores, 8 GB RAM), Docker Desktop with Kubernetes enabled (kind provisioner, node `desktop-control-plane`, Kubernetes v1.36), kubectl v1.35 (`sudo snap install kubectl --classic`), Python 3.12.
+Ubuntu (Dell laptop, 4 cores, 8 GB RAM), Docker Desktop with Kubernetes enabled (kind provisioner, one node `desktop-control-plane`, Kubernetes v1.36, about 4 CPUs and 1.9 GB for the cluster), kubectl v1.35 (`sudo snap install kubectl --classic`), **Helm v4.3.3** (`sudo snap install helm --classic`; the chart is `apiVersion: v2`, which Helm 3 also reads), Python 3.12.
 
 All commands are run from the repository root.
 
-## Step 0 – Build and load the image
+## Step-by-step: run it
+
+### 1. Cluster and tools
 
 ```bash
 kubectl config use-context docker-desktop
-docker build -t bhaumik/kvstore:2.0 .
+kubectl get nodes            # one node, Ready
+helm version
+```
+
+### 2. Install metrics-server (needed by the HPA)
+
+Docker Desktop does not include it. Install it with Helm and let it trust the kubelet's certificate:
+
+```bash
+helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server/
+helm repo update
+helm install metrics-server metrics-server/metrics-server -n kube-system --set 'args={--kubelet-insecure-tls}'
+kubectl -n kube-system rollout status deploy/metrics-server
+kubectl top nodes            # wait ~60 s; must show CPU and memory
+```
+
+Skip this step if `kubectl top nodes` already works on your cluster. Until it works the HPA shows `<unknown>/50%` and does not scale.
+
+### 3. Build the image and load it into the cluster
+
+```bash
+docker build -t bhaumik/kvstore:3.0 .
 ./load-image.sh
 ```
 
-Docker Desktop Kubernetes (kind mode) runs its own containerd inside the node, so it does not see images built with `docker build`. Because the Deployment uses `imagePullPolicy: Never`, skipping this step gives `ErrImageNeverPull`. `load-image.sh` does:
+The chart uses `imagePullPolicy: Never`. Docker Desktop's Kubernetes (kind mode) runs its own containerd inside the node and does not see images from `docker build`; without this step the Pods show `ErrImageNeverPull`. `load-image.sh` runs `docker save --platform linux/amd64 bhaumik/kvstore:3.0 | docker exec -i desktop-control-plane ctr -n k8s.io images import -` and lists the image on the node (about 20–60 s). On Docker Desktop's older kubeadm mode the cluster shares Docker's images; the script detects that and skips the load. Another node name: `./load-image.sh bhaumik/kvstore:3.0 <node>`.
+
+### 4. Install the Helm chart
+
+The packaged chart is included. To check and rebuild it from source:
 
 ```bash
-docker save --platform linux/amd64 bhaumik/kvstore:2.0 | docker exec -i desktop-control-plane ctr -n k8s.io images import -
+helm lint chart/kvstore                 # 1 chart(s) linted, 0 chart(s) failed
+helm package chart/kvstore              # writes kvstore-0.1.0.tgz
+helm template kvstore chart/kvstore > k8s/kvstore-rendered.yaml   # optional: see the plain YAML
 ```
 
-It takes about 30–60 seconds and ends by listing `docker.io/bhaumik/kvstore 2.0` on the node. (On Docker Desktop's older kubeadm mode the cluster shares Docker's images; the script detects that and skips the load.)
-
-## Step 1 – Apply (order: Deployments, then Services, one command)
+Install it with the load switched **off**, so the server starts at 1 replica:
 
 ```bash
-kubectl apply -f deployment.yaml -f service.yaml
-kubectl get pods -w        # wait until kvserver-… and redis-… are both 1/1 Running, then Ctrl+C
-kubectl get svc            # kvserver NodePort 5050:30050/TCP, redis ClusterIP 6379/TCP
+helm install kvstore ./kvstore-0.1.0.tgz --set client.replicaCount=0
+kubectl get pods,svc,hpa
 ```
 
-The first apply downloads `redis:7.4-alpine`, so the `redis` Pod may show `ContainerCreating` for up to a minute.
+Expected: `kvstore-server-…` (1 Pod) and `kvstore-redis-…` Running; Services `kvstore-server` (ClusterIP 5050) and `kvstore-redis` (ClusterIP 6379); HPA `kvstore-server` with `cpu: 1%/50%`, 1 replica (`<unknown>` for the first minute).
 
-## A. One replica
+(Without `--set client.replicaCount=0` the chart starts one load client right away and the HPA scales up on its own.)
 
-**Connecting from the laptop.** Try the NodePort first:
+### 5. Show the application running and client–server communication
 
 ```bash
-python3 client.py localhost 30050 alice "SET color blue"
+kubectl run kvcheck --rm -i --restart=Never --image=bhaumik/kvstore:3.0 --image-pull-policy=Never -- sh -c 'sleep 2; python client.py kvstore-server 5050 alice "SET color blue" "GET color" "INCR hits" "KEYS"'
+kubectl logs deploy/kvstore-server | tail -8
 ```
 
-On my Docker Desktop (Linux, kind mode) the NodePort is **not** reachable from the laptop (`Connection refused` on `localhost:30050`; the node IP times out). In that case use port-forward, in a second terminal, and connect to `localhost:5050`. The Service object is still NodePort.
+The client runs **inside the cluster** and connects to the Service name `kvstore-server` (on my Docker Desktop a NodePort is not reachable from the laptop, and a `kubectl port-forward` pins every connection to one Pod, which would hide the load-balancing). The client prints each reply with the server-id; the server log shows the same commands. (`sleep 2` lets `kubectl` attach before the short run ends.)
+
+### 6. Scale up under load
+
+Terminal 1:
+```bash
+kubectl get hpa kvstore-server --watch
+```
+
+Terminal 2: turn the load on (3 load clients), then follow them:
+```bash
+helm upgrade kvstore ./kvstore-0.1.0.tgz --reuse-values --set client.replicaCount=3
+kubectl logs -f -l app.kubernetes.io/component=client --prefix --max-log-requests=3
+```
+
+Expected: TARGETS rises well above 50% and REPLICAS climbs from 1 to 5 within 1–2 minutes. The client logs show requests served by several different server Pods, and one shared `hits` count rising across all clients.
+
+### 7. Show shared state across replicas (while 3–5 server Pods run)
 
 ```bash
-kubectl port-forward deploy/kvserver 5050:5050      # second terminal; leave running
+kubectl run kvcheck --rm -i --restart=Never --image=bhaumik/kvstore:3.0 --image-pull-policy=Never -- sh -c 'sleep 2; for i in 1 2 3 4 5 6; do python client.py kvstore-server 5050 check$i "GET color" "GET hits"; done'
 ```
 
-Below, use port **30050** if the NodePort worked, otherwise **5050**.
+Each run is a new connection, so the answers come from different server Pods, yet all return `VALUE blue` (set in step 5) and a `hits` value that keeps growing.
 
-**A1 – run the client once (must show a server-id):**
+### 8. Scale down
+
+Terminal 2 (Ctrl+C the logs first):
+```bash
+helm upgrade kvstore ./kvstore-0.1.0.tgz --reuse-values --set client.replicaCount=0
+```
+
+Terminal 1: TARGETS falls to about 1%; after the 60-second stabilization window REPLICAS goes back to 1 (about 2 minutes in total). Then:
 
 ```bash
-kubectl logs deploy/kvserver | head -2
-python3 client.py localhost 5050 alice "SET color blue" "SET course ENPM631" "GET color"
+kubectl describe hpa kvstore-server | tail -8      # HPA events: New size … reason …
+helm history kvstore
 ```
 
-**A2 – several clients at the same time (all show the same server-id):**
+### 9. Clean up
 
 ```bash
-( for i in 1 2 3 4 5; do python3 client.py localhost 5050 user$i "GET course" & done; wait )
+helm uninstall kvstore
+# optional: helm uninstall metrics-server -n kube-system
 ```
 
-What I saw (`demo/week12/A1-one-client.log`, `A2-concurrent.log`): startup log `server-id: kvserver-58b5bd6565-rvk2t` and `store: redis at redis:6379`; every reply prefixed with that id; the five parallel clients finished in mixed order, all got `VALUE ENPM631`, and all five printed `server-id: kvserver-58b5bd6565-rvk2t`.
+## Results of my test run (December 8, 2026)
 
-Stop the port-forward (Ctrl+C) before Part B: a port-forward is pinned to **one** Pod, so it would hide the load-balancing.
+| Load | HPA CPU vs 50% target | Server replicas |
+|---|---|---|
+| 1 load client | 37–48% | 1 → 2 |
+| 3 load clients (`helm upgrade`, revision 2) | 102–117% | 2 → 5 in about 17 s |
+| 0 load clients (revision 3) | 5% → 1% | 5 → 4 → 1 about 2 minutes after the load stopped |
 
-## B. Stateless / any replica
+HPA events (`demo/final/hpa-describe.txt`): `New size: 2` and `New size: 5; reason: cpu resource utilization (percentage of request) above target`, then `New size: 4` and `New size: 1; reason: All metrics below target`. The client logs show three clients served by server Pods `-xbmll`, `-jccx5` and `-dxshr`, with `hits` values from all of them in one interleaved sequence (577, 587, 588, 592, 602, …). Screenshots: `demo/final/01-…` to `13-…`.
 
-**Scale to three and wait until all are Ready:**
+## Notes
 
-```bash
-kubectl scale deploy/kvserver --replicas=3
-kubectl rollout status deploy/kvserver
-kubectl get pods -o wide
-```
-
-**B1 – ten clients in a row, a new connection each time.**
-
-Because the NodePort is not reachable from my laptop and a port-forward always hits one Pod, the clients run **inside the cluster** (same image, same `client.py`) and connect to the **Service name `kvserver`**, so every new TCP connection is load-balanced by the Service. Five clients write keys, then five other clients read them back:
-
-```bash
-kubectl run kvclient --rm -i --restart=Never --image=bhaumik/kvstore:2.0 --image-pull-policy=Never -- sh -c 'sleep 2; for i in 1 2 3 4 5; do python client.py kvserver 5050 writer$i "SET item$i value$i"; done; for i in 1 2 3 4 5; do python client.py kvserver 5050 reader$i "GET item$i" "GET color"; done' | tee demo/week12/B1-ten-clients.log
-grep "server-id" demo/week12/B1-ten-clients.log | sort | uniq -c
-```
-
-(The `sleep 2` gives `kubectl` time to attach to the client Pod's output; without it, very short runs can finish before their output is shown.)
-
-If the NodePort **does** work on your machine, the same check from the laptop is:
-
-```bash
-for i in 1 2 3 4 5; do python3 client.py localhost 30050 writer$i "SET item$i value$i"; done
-for i in 1 2 3 4 5; do python3 client.py localhost 30050 reader$i "GET item$i" "GET color"; done
-```
-
-What I saw (`demo/week12/B1-ten-clients.log`): **all three replicas answered** (6 × `-rvk2t`, 2 × `-6mm26`, 2 × `-ll4vc`), and every read was correct regardless of which Pod handled the write, for example:
-
-- `item1` set on `-ll4vc`, read on `-rvk2t` → `VALUE value1`
-- `item3` set on `-ll4vc`, read on `-6mm26` → `VALUE value3`
-- `item5` set on `-rvk2t`, read on `-6mm26` → `VALUE value5`
-- `color` set in Part A (only `-rvk2t` existed), read on the new Pod `-6mm26` → `VALUE blue`
-
-**B2 – delete one replica; the next clients still work:**
-
-```bash
-kubectl get pods                                   # pick one kvserver Pod
-kubectl delete pod <one-kvserver-pod> --wait=false
-kubectl get pods                                   # that Pod Terminating, a replacement starting
-kubectl run kvclient --rm -i --restart=Never --image=bhaumik/kvstore:2.0 --image-pull-policy=Never -- sh -c 'sleep 2; for i in 1 2 3; do python client.py kvserver 5050 after$i "GET item1" "KEYS"; done' | tee demo/week12/B2-after-delete.log
-kubectl get pods
-```
-
-What I saw (`demo/week12/B2-after-delete.log`): deleted `-6mm26`; the clients were answered by `-45p84` and by `-q7g4g`, a replacement Pod that was only seconds old. All returned `VALUE value1` and `KEYS color course item1 item2 item3 item4 item5`, so a freshly started Pod serves all existing data.
-
-Note: the server does not handle `SIGTERM`, so a deleted Pod stays `Terminating` for Kubernetes' default 30-second grace period before it is stopped. The demo is unaffected (the Pod is removed from the Service immediately); `--wait=false` just returns the prompt right away.
-
-## Clean up
-
-```bash
-kubectl delete -f service.yaml -f deployment.yaml
-```
-
-## Optional: local run with Docker Compose
-
-```bash
-docker compose up -d && sleep 10 && docker compose logs
-docker compose down
-```
-
-Starts Redis, the server (port 5050 published) and two headless clients (`alice` sets keys, `bob` reads them) on a user-defined network, using the service names `kvserver` and `redis`.
+- The server handles SIGTERM, so Pods removed by the HPA or `kubectl delete` stop in about a second instead of after the 30-second grace period.
+- Redis runs as one Pod without a persistent volume: the data survives server Pods coming and going, but not a restart of the Redis Pod.
+- `deployment.yaml` / `service.yaml` (Week 12) still work on their own (`kubectl apply -f deployment.yaml -f service.yaml`), but the Helm chart is the way to run the final project.
+- Values can be changed at install time, e.g. `--set autoscaling.maxReplicas=8`, `--set client.burnMs=200`, `--set service.type=NodePort`.
 
 ## AI usage
 
-I used Claude (Anthropic) in a claude.ai Project for ENPM631 to plan the work and generate the code, manifests, `load-image.sh` and this README. I ran every command myself on my Ubuntu machine and checked the output at each step; the logs and screenshots in `demo/week12/` come from those runs. My prompts are listed in [PROMPTS.md](PROMPTS.md).
+I used Claude (Anthropic) in a claude.ai Project for ENPM631 to plan the work and generate the code, the Helm chart, `load-image.sh`, the slides and this README. I ran every command myself on my Ubuntu machine and checked the output at each step; the logs and screenshots in `demo/` come from those runs. My prompts are listed in [PROMPTS.md](PROMPTS.md).

@@ -1,0 +1,229 @@
+---
+# Source: kvstore/templates/redis.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kvstore-redis
+  labels:
+    app.kubernetes.io/name: kvstore
+    app.kubernetes.io/instance: kvstore
+    app.kubernetes.io/version: "3.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: kvstore-0.1.0
+    app.kubernetes.io/component: redis
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/instance: kvstore
+    app.kubernetes.io/component: redis
+  ports:
+    - port: 6379
+      targetPort: 6379
+
+---
+# Source: kvstore/templates/server-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kvstore-server
+  labels:
+    app.kubernetes.io/name: kvstore
+    app.kubernetes.io/instance: kvstore
+    app.kubernetes.io/version: "3.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: kvstore-0.1.0
+    app.kubernetes.io/component: server
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/instance: kvstore
+    app.kubernetes.io/component: server
+  ports:
+    - port: 5050
+      targetPort: 5050
+
+---
+# Source: kvstore/templates/client-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kvstore-client
+  labels:
+    app.kubernetes.io/name: kvstore
+    app.kubernetes.io/instance: kvstore
+    app.kubernetes.io/version: "3.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: kvstore-0.1.0
+    app.kubernetes.io/component: client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: kvstore
+      app.kubernetes.io/component: client
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kvstore
+        app.kubernetes.io/instance: kvstore
+        app.kubernetes.io/version: "3.0"
+        app.kubernetes.io/managed-by: Helm
+        helm.sh/chart: kvstore-0.1.0
+        app.kubernetes.io/component: client
+    spec:
+      containers:
+        - name: client
+          image: bhaumik/kvstore:3.0
+          imagePullPolicy: Never
+          command: ["python", "loadgen.py"]
+          env:
+            - name: SERVER_HOST
+              value: kvstore-server
+            - name: SERVER_PORT
+              value: "5050"
+            - name: BURN_MS
+              value: "100"
+            - name: PAUSE_MS
+              value: "400"
+            - name: LOG_EVERY
+              value: "5"
+          resources:
+            limits:
+              cpu: 100m
+              memory: 64Mi
+            requests:
+              cpu: 20m
+              memory: 32Mi
+
+---
+# Source: kvstore/templates/redis.yaml
+# Shared state for all server replicas.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kvstore-redis
+  labels:
+    app.kubernetes.io/name: kvstore
+    app.kubernetes.io/instance: kvstore
+    app.kubernetes.io/version: "3.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: kvstore-0.1.0
+    app.kubernetes.io/component: redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: kvstore
+      app.kubernetes.io/component: redis
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kvstore
+        app.kubernetes.io/instance: kvstore
+        app.kubernetes.io/version: "3.0"
+        app.kubernetes.io/managed-by: Helm
+        helm.sh/chart: kvstore-0.1.0
+        app.kubernetes.io/component: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6379
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+          readinessProbe:
+            tcpSocket:
+              port: 6379
+            periodSeconds: 5
+
+---
+# Source: kvstore/templates/server-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kvstore-server
+  labels:
+    app.kubernetes.io/name: kvstore
+    app.kubernetes.io/instance: kvstore
+    app.kubernetes.io/version: "3.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: kvstore-0.1.0
+    app.kubernetes.io/component: server
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: kvstore
+      app.kubernetes.io/component: server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kvstore
+        app.kubernetes.io/instance: kvstore
+        app.kubernetes.io/version: "3.0"
+        app.kubernetes.io/managed-by: Helm
+        helm.sh/chart: kvstore-0.1.0
+        app.kubernetes.io/component: server
+    spec:
+      containers:
+        - name: server
+          image: bhaumik/kvstore:3.0
+          imagePullPolicy: Never
+          command: ["python", "server.py"]
+          ports:
+            - containerPort: 5050
+          env:
+            - name: KV_PORT
+              value: "5050"
+            - name: REDIS_HOST
+              value: kvstore-redis
+            - name: REDIS_PORT
+              value: "6379"
+            - name: QUIET_LOG
+              value: "0"
+          resources:
+            limits:
+              cpu: 250m
+              memory: 128Mi
+            requests:
+              cpu: 100m
+              memory: 64Mi
+          readinessProbe:
+            tcpSocket:
+              port: 5050
+            initialDelaySeconds: 2
+            periodSeconds: 5
+
+---
+# Source: kvstore/templates/server-hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: kvstore-server
+  labels:
+    app.kubernetes.io/name: kvstore
+    app.kubernetes.io/instance: kvstore
+    app.kubernetes.io/version: "3.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: kvstore-0.1.0
+    app.kubernetes.io/component: server
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: kvstore-server
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60
